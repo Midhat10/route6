@@ -16,6 +16,7 @@ import Loginpage from "./pages/Loginpage";
 import RequireAuth from "./hoc/RequireAuth";
 import { AuthProvider } from "./hoc/AuthProvider";
 import Createpage from "./pages/Createpage";
+import Errorpage from "./pages/Errorpage";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -26,7 +27,12 @@ const router = createBrowserRouter(
         <Route path="team" element={<p>Our team</p>} />
       </Route>
       <Route path="about-us" element={<Navigate to="/about" replace />} />
-      <Route path="posts" element={<Blogpage />} loader={blogLoader} />
+      <Route
+        path="posts"
+        element={<Blogpage />}
+        loader={blogLoader}
+        errorElement={<Errorpage />}
+      />
       <Route path="posts/:id" element={<Singlepage />} loader={singleLoader} />
       <Route
         path="posts/new"

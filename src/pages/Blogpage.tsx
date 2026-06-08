@@ -1,6 +1,7 @@
 import {
   Await,
   defer,
+  json,
   Link,
   useLoaderData,
   useSearchParams,
@@ -57,11 +58,18 @@ function Blogpage() {
 }
 
 async function getPosts() {
-  const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+  const res = await fetch("https://jsonplaceholder.typicode.com/postsdfs");
+  // if (!res.ok) {
+  //   throw new Response("", { status: res.status, statusText: "Not found" });
+  // }
   return res.json();
 }
 
 export const blogLoader = async () => {
+  const posts = getPosts();
+  if (!posts.length) {
+    throw json({ message: "Not Found", reason: "Wrong url" }, { status: 404 });
+  }
   return defer({ posts: getPosts() });
 };
 
