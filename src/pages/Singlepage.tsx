@@ -22,6 +22,7 @@ type Comment = {
   email: string;
   name: string;
   body: string;
+  id: number;
 };
 
 const Comments = () => {
@@ -31,11 +32,11 @@ const Comments = () => {
     <div>
       <h2>Comments</h2>
       {comments.map((comment) => (
-        <>
+        <div key={comment.id}>
           <h3>{comment.email}</h3>
           <h4>{comment.name}</h4>
           <p>{comment.body}</p>
-        </>
+        </div>
       ))}
     </div>
   );

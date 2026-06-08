@@ -58,7 +58,7 @@ function Blogpage() {
 }
 
 async function getPosts() {
-  const res = await fetch("https://jsonplaceholder.typicode.com/postsdfs");
+  const res = await fetch("https://jsonplaceholder.typicode.com/posts");
   // if (!res.ok) {
   //   throw new Response("", { status: res.status, statusText: "Not found" });
   // }
@@ -66,7 +66,7 @@ async function getPosts() {
 }
 
 export const blogLoader = async () => {
-  const posts = getPosts();
+  const posts = await getPosts();
   if (!posts.length) {
     throw json({ message: "Not Found", reason: "Wrong url" }, { status: 404 });
   }
