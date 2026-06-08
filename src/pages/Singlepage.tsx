@@ -1,37 +1,101 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Suspense } from "react";
+import {
+  Await,
+  defer,
+  Link,
+  useAsyncValue,
+  useLoaderData,
+  useNavigate,
+} from "react-router-dom";
 
-type PostType = {
+const Post = () => {
+  const post = useAsyncValue();
+  return (
+    <>
+      <h1>{post.title}</h1>
+      <p>{post.body}</p>
+    </>
+  );
+};
+
+type Comment = {
+  email: string;
+  name: string;
   body: string;
-  id: number;
-  title: string;
-  userId: number;
+};
+
+const Comments = () => {
+  const comments: Comment[] = useAsyncValue();
+
+  return (
+    <div>
+      <h2>Comments</h2>
+      {comments.map((comment) => (
+        <>
+          <h3>{comment.email}</h3>
+          <h4>{comment.name}</h4>
+          <p>{comment.body}</p>
+        </>
+      ))}
+    </div>
+  );
 };
 
 function Singlepage() {
-  const { id } = useParams();
-  const [post, setPost] = useState<PostType | null>(null);
+  const { post, comments, id } = useLoaderData();
   const navigate = useNavigate();
 
   const goBack = () => navigate("/posts", { state: 123 });
 
-  useEffect(() => {
-    fetch(`https://jsonplaceholder.typicode.com/posts/${id}`)
-      .then((res) => res.json())
-      .then((data) => setPost(data));
-  }, [id]);
   return (
     <div>
       <button onClick={goBack}>Go back</button>
-      {post && (
-        <>
-          <h1>{post.title}</h1>
-          <p>{post.body}</p>
-          <Link to={`/posts/${id}/edit`}>Edit this post</Link>
-        </>
-      )}
+      <Suspense
+        fallback={<h2 style={{ textAlign: "center" }}>Loading of post...</h2>}
+      >
+        <Await resolve={post}>
+          <Post />
+          {/* {(resolvePost) => (
+            <>
+              <h1>{resolvePost.title}</h1>
+              <p>{resolvePost.body}</p>
+            </>
+          )} */}
+        </Await>
+      </Suspense>
+
+      <Suspense
+        fallback={
+          <h2 style={{ textAlign: "center" }}>Loading of comments...</h2>
+        }
+      >
+        <Await resolve={comments}>
+          <Comments />
+        </Await>
+      </Suspense>
+      <Link to={`/posts/${id}/edit`}>Edit this post</Link>
     </div>
   );
 }
+
+async function getPost(id) {
+  const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);
+
+  return res.json();
+}
+
+async function getCommentsById(id) {
+  const res = await fetch(
+    `https://jsonplaceholder.typicode.com/posts/${id}/comments`,
+  );
+
+  return res.json();
+}
+
+export const singleLoader = async ({ params }) => {
+  const id = params.id;
+
+  return defer({ post: await getPost(id), id, comments: getCommentsById(id) });
+};
 
 export default Singlepage;

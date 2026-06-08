@@ -1,27 +1,20 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import {
+  Await,
+  defer,
+  Link,
+  useLoaderData,
+  useSearchParams,
+} from "react-router-dom";
 import BlogFilter from "../components/BlogFilter";
-
-type PostType = {
-  body: string;
-  id: number;
-  title: string;
-  userId: number;
-};
+import { Suspense } from "react";
 
 function Blogpage() {
-  const [posts, setPosts] = useState<PostType[]>([]);
+  const { posts } = useLoaderData();
   const [searchParams, setSearchParams] = useSearchParams();
   const postQuery = searchParams.get("post") || "";
   const latest = searchParams.has("latest");
 
   const startsFrom = latest ? 80 : 1;
-
-  useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/posts")
-      .then((res) => res.json())
-      .then((data) => setPosts(data));
-  }, []);
 
   return (
     <div>
@@ -32,7 +25,25 @@ function Blogpage() {
         latest={latest}
       />
       <Link to="/posts/new">Add new post</Link>
-      {posts
+      <Suspense fallback={<h2 style={{ textAlign: "center" }}>Loading...</h2>}>
+        <Await resolve={posts}>
+          {(resolvedPosts) => (
+            <>
+              {resolvedPosts
+                .filter(
+                  (post) =>
+                    post.title.includes(postQuery) && post.id >= startsFrom,
+                )
+                .map((post) => (
+                  <Link key={post.id} to={`/posts/${post.id}`}>
+                    <li>{post.title}</li>
+                  </Link>
+                ))}
+            </>
+          )}
+        </Await>
+      </Suspense>
+      {/* {posts
         .filter(
           (post) => post.title.includes(postQuery) && post.id >= startsFrom,
         )
@@ -40,9 +51,18 @@ function Blogpage() {
           <Link key={post.id} to={`/posts/${post.id}`}>
             <li>{post.title}</li>
           </Link>
-        ))}
+        ))} */}
     </div>
   );
 }
+
+async function getPosts() {
+  const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+  return res.json();
+}
+
+export const blogLoader = async () => {
+  return defer({ posts: getPosts() });
+};
 
 export default Blogpage;
