@@ -1,13 +1,17 @@
-import type { PropsWithChildren } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../hook/useAuth";
+import useAuth from "../hook/useAuth";
 
-function RequireAuth({ children }: PropsWithChildren) {
+type RequireAuth = {
+  children: React.ReactNode;
+};
+
+function RequireAuth({ children }: RequireAuth) {
   const location = useLocation();
   const { user } = useAuth();
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} />;
+    return <Navigate to={"/login"} state={{ from: location }} />;
   }
+
   return children;
 }
 

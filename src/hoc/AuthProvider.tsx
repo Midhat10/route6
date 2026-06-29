@@ -1,24 +1,32 @@
-import { useCallback, useMemo, useState, type PropsWithChildren } from "react";
-import { AuthContext } from "../components/AuthContext";
+import { createContext, useState } from "react";
 
-export const AuthProvider = ({ children }: PropsWithChildren) => {
-  const [user, setUser] = useState<null | string>(null);
+type AuthValue = {
+  user: string | null;
+  signin: (newUser: string, cb: () => void) => void;
+  signout: (cb: () => void) => void;
+};
 
-  const signout = useCallback((cb: () => void) => {
-    setUser(null);
-    cb();
-  }, []);
-  const signin = useCallback((newUser: null | string, cb: () => void) => {
+export const AuthContext = createContext<AuthValue | null>(null);
+
+type AuthContext = {
+  children: React.ReactNode;
+};
+
+function AuthProvider({ children }: AuthContext) {
+  const [user, setUser] = useState(null);
+
+  const signin = (newUser, cb) => {
     setUser(newUser);
     cb();
-  }, []);
-  const value = useMemo(
-    () => ({
-      user,
-      signin,
-      signout,
-    }),
-    [user, signin, signout],
-  );
+  };
+  const signout = (cb) => {
+    setUser(null);
+    cb();
+  };
+
+  const value = { user, signin, signout };
+
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+}
+
+export default AuthProvider;

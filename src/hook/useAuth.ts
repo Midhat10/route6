@@ -1,12 +1,8 @@
 import { useContext } from "react";
-import { AuthContext } from "../components/AuthContext";
+import { AuthContext } from "../hoc/AuthProvider";
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-
-  return context;
+function useAuth() {
+  return useContext(AuthContext);
 }
+
+export default useAuth;

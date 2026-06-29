@@ -1,5 +1,5 @@
 function Homepage() {
-  return <h1>Get started with React-Router 6</h1>;
+  return <div>Homepage</div>;
 }
 
 export default Homepage;

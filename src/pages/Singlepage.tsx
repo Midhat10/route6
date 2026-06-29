@@ -1,36 +1,35 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 type PostType = {
   body: string;
   id: number;
   title: string;
-  userId: number;
+  userId: string;
 };
 
 function Singlepage() {
   const { id } = useParams();
-  const [post, setPost] = useState<PostType | null>(null);
+  const [post, setPost] = useState<PostType | null>();
   const navigate = useNavigate();
-
-  const goBack = () => navigate("/posts", { state: 123 });
+  const goBack = () => navigate(-1);
+  const goHome = () => navigate("/", { replace: true });
 
   useEffect(() => {
     fetch(`https://jsonplaceholder.typicode.com/posts/${id}`)
-      .then((res) => res.json())
-      .then((data) => setPost(data));
-  }, [id]);
+      .then((post) => post.json())
+      .then((json) => setPost(json));
+  });
   return (
-    <div>
-      <button onClick={goBack}>Go back</button>
-      {post && (
-        <>
-          <h1>{post.title}</h1>
-          <p>{post.body}</p>
-          <Link to={`/posts/${id}/edit`}>Edit this post</Link>
-        </>
-      )}
-    </div>
+    <>
+      <Link to={`/blog/${id}/edit`}>Edit post</Link>
+      <div>
+        <h2>{post?.title}</h2>
+        <p>{post?.body}</p>
+      </div>
+      <button onClick={goBack}>Go Back</button>
+      <button onClick={goHome}>Go home</button>
+    </>
   );
 }
 
